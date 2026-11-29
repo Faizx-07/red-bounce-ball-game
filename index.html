@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Roll & Bounce Adventure! - Red Ball 2D</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FF2A2A'/><circle cx='40' cy='42' r='8' fill='%23FFF'/><circle cx='60' cy='42' r='8' fill='%23FFF'/><circle cx='42' cy='44' r='4' fill='%23000'/><circle cx='62' cy='44' r='4' fill='%23000'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container">
+  <!-- Interactive 2D Canvas -->
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+  <!-- Top In-Game HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <!-- Stars Counter -->
+      <div class="hud-card" title="Golden Stars Collected">
+        <svg class="star-icon" viewBox="0 0 24 24" fill="#FFD700" stroke="#E67E22" stroke-width="1.5">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span id="starCounter">0 / 0</span>
+      </div>
+
+      <!-- Lives / Hearts Counter -->
+      <div class="hud-card" title="Player Lives">
+        <div class="lives-container">
+          <span class="player-heart" id="pHeart1">❤️</span>
+          <span class="player-heart" id="pHeart2">❤️</span>
+          <span class="player-heart" id="pHeart3">❤️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Name Pill (Clickable) -->
+    <div class="hud-card" id="levelNameCard" title="Click to choose level">
+      <span id="currentLevelName">Level 1: Sunny Meadow</span>
+      <span style="font-size: 14px; opacity: 0.6; margin-left: 2px;">▾</span>
+    </div>
+
+    <!-- HUD Control Buttons -->
+    <div class="hud-right">
+      <button class="btn-hud btn-hud-blue" id="levelsBtn" title="Select Level" aria-label="Level Select">🗺️</button>
+      <button class="btn-hud btn-hud-orange" id="pauseBtn" title="Pause Game" aria-label="Pause">⏸️</button>
+      <button class="btn-hud" id="restartBtn" title="Restart Level" aria-label="Restart">↺</button>
+      <button class="btn-hud" id="muteBtn" title="Sound On/Off" aria-label="Mute Audio">🔊</button>
+    </div>
+  </div>
+
+  <!-- Dynamic Boss Battle HUD -->
+  <div id="boss-hud">
+    <span class="boss-name">🪨 Rocky The Giant Boulder</span>
+    <div class="boss-hearts">
+      <span class="boss-heart" id="bHeart1">❤️</span>
+      <span class="boss-heart" id="bHeart2">❤️</span>
+      <span class="boss-heart" id="bHeart3">❤️</span>
+    </div>
+    <span class="boss-hint-tag" id="bossHintTag">STOMP WHEN DIZZY!</span>
+  </div>
+
+  <!-- Level Toast Banner -->
+  <div id="level-toast">Level 1: Sunny Meadow</div>
+
+  <!-- Touch & Mobile Screen Controls -->
+  <div id="touch-controls">
+    <div class="d-pad">
+      <button class="touch-btn" id="btnLeft" aria-label="Move Left">◀</button>
+      <button class="touch-btn" id="btnRight" aria-label="Move Right">▶</button>
+    </div>
+    <div class="action-pad">
+      <button class="touch-btn jump-btn" id="btnJump" aria-label="Jump">JUMP</button>
+    </div>
+  </div>
+
+  <!-- Start Screen Modal -->
+  <div class="modal-overlay" id="startModal">
+    <div class="modal-card">
+      <div class="modal-icon">🔴 🌟 🎈</div>
+      <div class="modal-title">Roll &amp; Bounce Adventure!</div>
+      <p class="modal-desc">Roll, bounce, squash, and jump your way through cheerful worlds and defeat grumpy foes!</p>
+
+      <div class="how-to-play-card">
+        🎮 <b>Controls:</b><br>
+        • Move: <span>Arrow Keys</span> or <span>A</span> / <span>D</span> (or on-screen <span>◀</span> <span>▶</span>)<br>
+        • Jump: <span>Space</span>, <span>W</span>, or <span>▲</span> (or <span>JUMP</span> button)<br>
+        • Pause: <span>Esc</span> or <span>P</span> | Restart: <span>R</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="startGameBtn">Start Adventure ➔</button>
+        <button class="modal-btn modal-btn-secondary" id="startLevelSelectBtn">Select Level 🗺️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-overlay" id="levelSelectModal">
+    <div class="modal-card">
+      <div class="modal-icon">🗺️</div>
+      <div class="modal-title">Select Level</div>
+      <p class="modal-desc">Jump straight to any adventure or battle Rocky!</p>
+
+      <div class="level-select-grid">
+        <button class="level-card-btn" data-level="0">
+          🌼 Level 1
+          <small>Sunny Meadow</small>
+        </button>
+        <button class="level-card-btn" data-level="1">
+          🍄 Level 2
+          <small>Bouncy Canyons</small>
+        </button>
+        <button class="level-card-btn" data-level="2">
+          👾 Level 3
+          <small>The Rolling Hills</small>
+        </button>
+        <button class="level-card-btn boss-level-item" data-level="3">
+          👑 Level 4 (BOSS)
+          <small>Boulder Mountain</small>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-grey" id="closeLevelSelectBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu Modal -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal-card">
+      <div class="modal-icon">⏸️</div>
+      <div class="modal-title">Game Paused</div>
+      <p class="modal-desc">Take a breather! Ready to resume rolling?</p>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="resumeBtn">Resume ▶</button>
+        <button class="modal-btn modal-btn-secondary" id="pauseRestartBtn">Restart Level ↺</button>
+        <button class="modal-btn modal-btn-grey" id="pauseLevelSelectBtn">Choose Level 🗺️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Win Modal -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-card">
+      <div class="modal-icon">🌟 🎉 🌟</div>
+      <div class="modal-title" id="victoryTitle">Hooray! Level Complete!</div>
+      <p class="modal-desc" id="victoryDesc">You rolled, bounced, and collected the stars!</p>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="nextLevelBtn">Next Level ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-overlay" id="gameOverModal">
+    <div class="modal-card">
+      <div class="modal-icon">💫 😢 🎈</div>
+      <div class="modal-title">Oops! Try Again!</div>
+      <p class="modal-desc">Don't give up! Red Ball is ready to bounce right back into action!</p>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="retryBtn">Try Again ↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Champion Finished Modal -->
+  <div class="modal-overlay" id="finishModal">
+    <div class="modal-card">
+      <div class="modal-icon">🏆 👑 🎈</div>
+      <div class="modal-title">Grand Champion Roller!</div>
+      <p class="modal-desc">You conquered all 4 worlds, defeated Rocky the Giant Boulder, and saved the meadow! Ready to roll again?</p>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="replayAllBtn">Play Again ↺</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Load modular ES6 game script -->
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
