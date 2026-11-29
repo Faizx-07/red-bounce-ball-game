@@ -1,0 +1,25 @@
+# Node & Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & Secret files
+.env
+.env*.local
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Temporary & Build files
+*.log
+.DS_Store
+Thumbs.db
+extract_assets.js
+
+# IDE & Editor caches
+.vscode/
+.idea/
+*.suo
+*.user
